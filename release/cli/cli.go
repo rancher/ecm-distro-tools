@@ -6,68 +6,43 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"strings"
 
 	"github.com/google/go-github/v93/github"
 	ecmExec "github.com/rancher/ecm-distro-tools/exec"
-	"github.com/rancher/ecm-distro-tools/release"
 	"github.com/rancher/ecm-distro-tools/repository"
 	"golang.org/x/mod/semver"
 )
 
-// CreateRelease will create a new tag and a new release with given params.
-func CreateRelease(ctx context.Context, client *github.Client, opts *repository.CreateReleaseOpts, rc bool, releaseType, previousTag, releaseNotesAlert string, dryRun bool) error {
-	if !semver.IsValid(opts.Tag) {
-		return errors.New("tag isn't a valid semver: " + opts.Tag)
+// CreateTag creates a tag (not a GitHub release) on the head of branch, or on sha if given.
+// For pre-releases the tag suffix is computed from the latest existing one, e.g. v1.0.0 -> v1.0.0-rc.1.
+func CreateTag(ctx context.Context, ghClient *github.Client, owner, repo, baseTag, sha, branch, releaseType string, preRelease, dryRun bool) (string, string, error) {
+	if !semver.IsValid(baseTag) {
+		return "", "", errors.New("the base tag is invalid: " + baseTag)
 	}
 
-	latestPreRelease, err := repository.LatestPreRelease(ctx, client, opts.Owner, opts.Repo, opts.Tag, releaseType)
-	if err != nil {
-		return err
-	}
-
-	opts.Name = opts.Tag
-	opts.Prerelease = true
-	opts.ReleaseNotes = ""
-
-	if rc {
-		latestRCNumber := 1
-		if latestPreRelease != nil {
-			// v2.9.0-rc.N / -alpha.N
-			_, trimmedRCNumber, found := strings.Cut(*latestPreRelease, "-"+releaseType+".")
-			if !found {
-				return errors.New("failed to parse rc number from " + *latestPreRelease)
-			}
-			currentRCNumber, err := strconv.Atoi(trimmedRCNumber)
-			if err != nil {
-				return err
-			}
-			latestRCNumber = currentRCNumber + 1
-		}
-		opts.Tag = fmt.Sprintf("%s-%s.%d", opts.Tag, releaseType, latestRCNumber)
-	} else {
-		fmt.Printf("release.GenReleaseNotes(ctx, %s, %s, %s, %s, client)", opts.Owner, opts.Repo, opts.Branch, previousTag)
-		buff, err := release.GenReleaseNotes(ctx, opts.Owner, opts.Repo, opts.Branch, previousTag, releaseNotesAlert, client)
+	if sha == "" {
+		latestCommit, err := repository.BranchLatestCommitSHA(ctx, ghClient, owner, repo, branch)
 		if err != nil {
-			return err
+			return "", "", err
 		}
-		opts.ReleaseNotes = buff.String()
+		sha = latestCommit
 	}
 
-	fmt.Printf("create release options: %+v\n", *opts)
+	tag := baseTag
+	if preRelease {
+		// the trailing dot gives the cli format v1.0.0-rc.1
+		preReleaseTag, err := repository.LatestPreReleaseTag(ctx, ghClient, owner, repo, releaseType+".", baseTag)
+		if err != nil {
+			return "", "", err
+		}
+		tag = preReleaseTag
+	}
 
 	if dryRun {
-		fmt.Println("dry run, skipping creating release")
-		return nil
+		fmt.Println("dry run, skipping creating tag")
+		return tag, sha, nil
 	}
-
-	createdRelease, err := repository.CreateRelease(ctx, client, opts)
-	if err != nil {
-		return err
-	}
-
-	fmt.Println("release created: " + createdRelease.HTMLURL)
-	return nil
+	return repository.CreateTag(ctx, ghClient, owner, repo, tag, sha)
 }
 
 func ReleaseBranchFromTag(tag string) (string, error) {
