@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Masterminds/semver/v3"
 	"github.com/rancher/ecm-distro-tools/cmd/release/config"
 	"github.com/rancher/ecm-distro-tools/release/cli"
 	"github.com/rancher/ecm-distro-tools/release/dashboard"
@@ -397,41 +396,13 @@ var cliTagSubCmd = &cobra.Command{
 
 		releaseBranch = config.ValueOrDefault(cliRelease.ReleaseBranch, releaseBranch)
 
-		previousTag := cliRelease.PreviousTag
-
-		if previousTag == "" {
-			previousTag, err = previousPatch(tag)
-			if err != nil {
-				return err
-			}
+		tag, sha, err := cli.CreateTag(ctx, ghClient, owner, repo, tag, "", releaseBranch, releaseType, rc, dryRun)
+		if err != nil {
+			return fmt.Errorf("failed to create cli tag: %v", err)
 		}
-
-		cliOpts := &repository.CreateReleaseOpts{
-			Tag:    tag,
-			Repo:   repo,
-			Owner:  owner,
-			Branch: releaseBranch,
-			Draft:  false,
-		}
-
-		return cli.CreateRelease(ctx, ghClient, cliOpts, rc, releaseType, previousTag, releaseNotesAlert, dryRun)
+		fmt.Println("created tag: " + tag + " - " + sha)
+		return nil
 	},
-}
-
-func previousPatch(tag string) (string, error) {
-	version, err := semver.NewVersion(tag)
-	if err != nil {
-		return "", err
-	}
-	patch := version.Patch()
-	if patch == 0 {
-		return "", errors.New("can't find previous tag for a new minor: " + tag)
-	}
-
-	patch -= 1
-
-	previousPatch := fmt.Sprintf("v%d.%d.%d", version.Major(), version.Minor(), patch)
-	return previousPatch, nil
 }
 
 func copyDashboardVersions() []string {
