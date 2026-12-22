@@ -57,11 +57,11 @@ RUN if [ "${ARCH}" = "amd64" ] || [ "${ARCH}" = "arm64" ]; then \
         cp /tmp/gh-download/bin/gh /usr/local/bin; \
     fi
 # renovate: datasource=github-release-attachments depName=mikefarah/yq
-ENV YQ_VERSION=v4.54.3
-# renovate: datasource=github-release-attachments depName=mikefarah/yq digestVersion=v4.54.3
-ENV YQ_CHECKSUM_amd64=09a25baa0e136b8633949e03117fc82cb9e50d10910f988ef17a1305539ebce4
-# renovate: datasource=github-release-attachments depName=mikefarah/yq digestVersion=v4.54.3
-ENV YQ_CHECKSUM_arm64=980de87c439acb5172707560dd137e9fe4a1628af5aaf6f33b293f04c71d4e9d
+ENV YQ_VERSION=v4.55.1
+# renovate: datasource=github-release-attachments depName=mikefarah/yq digestVersion=v4.55.1
+ENV YQ_CHECKSUM_amd64=9712220c831772cd6f82598900dafb30542ba525d0345d8b0b7eda5fe7bd12ee
+# renovate: datasource=github-release-attachments depName=mikefarah/yq digestVersion=v4.55.1
+ENV YQ_CHECKSUM_arm64=8c6ab9c3986a59dc25ae18ae26218e06f8195539879057cc1455acaaf197e9c0
 RUN if [ "${ARCH}" = "amd64" ] || [ "${ARCH}" = "arm64" ]; then \
         if [ "${ARCH}" = "amd64" ]; then \
             YQ_CHECKSUM="${YQ_CHECKSUM_amd64}"; \
