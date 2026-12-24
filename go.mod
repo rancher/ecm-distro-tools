@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.34.0
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.0
 	github.com/briandowns/spinner v1.23.2
-	github.com/go-git/go-git/v5 v5.19.4
+	github.com/go-git/go-git/v5 v5.19.5
 	github.com/google/go-containerregistry v0.22.1
 	github.com/google/go-github/v93 v93.0.0
 	github.com/johnfercher/maroto/v2 v2.4.4
