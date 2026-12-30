@@ -207,7 +207,7 @@ runs:
   - name: Install Cosign
     uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
   - name: Install slsactl
-    uses: rancherlabs/slsactl/actions/install-slsactl@dc7311093650ffbeab8bef6df96dd2626d6f80f2 # v0.1.56
+    uses: rancherlabs/slsactl/actions/install-slsactl@07022b331153529332174f54e28f4ed69da30faa # v0.1.57
   - name: Build and push image [Prime]
     id: push-prime
     shell: bash
