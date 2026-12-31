@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	ecmExec "github.com/rancher/ecm-distro-tools/exec"
 	"github.com/rancher/ecm-distro-tools/repository"
 	"golang.org/x/mod/semver"
